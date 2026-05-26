@@ -15,4 +15,22 @@ router.post('/rooms', async (req, res) => {
     }
 })
 
+router.post('/rooms/joinRoom', async (req, res)=>{
+    try{
+        const { joinToken } = req.body;
+        const findRoom = await Room.findOne({ token: joinToken})
+        if (!findRoom){
+            return res.status(404).json({error: "Room  not found"})    
+        }
+        if(new Date() > findRoom.expiresAt) {
+            return res.status(403).json({ error: " Room has expired "})
+        }
+
+        res.status(200).json({ message: "Room found"})
+
+    }catch(err){
+        res.status(500).json({ error: err.message})
+    }
+})
+
 export default router
